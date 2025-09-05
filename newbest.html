@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Blog App</title>
+  <style>
+    /* Global Style */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #eee;
+      overflow-x: hidden;
+    }
+    h2, h3 {
+      margin-top: 0;
+      color: #ffffff;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(0,0,0,0.8);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    header button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      margin: 0 15px;
+      font-size: 16px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s;
+    }
+    header button::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #4ecdc4;
+      transition: width 0.3s;
+    }
+    header button:hover {
+      color: #4ecdc4;
+    }
+    header button:hover::after {
+      width: 100%;
+    }
+
+    /* Sections */
+    section {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+    section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Inputs & Buttons */
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      background-color: #2d2d2d;
+      color: #fff;
+      font-size: 15px;
+    }
+    button.action {
+      background: linear-gradient(135deg, #4ecdc4, #38b2ac);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    button.action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    /* Post Card */
+    .post {
+      background: rgba(255,255,255,0.08); /* lighter than before */
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      padding: 25px;
+      margin-bottom: 25px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .post:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+    .post h3 { 
+      color: #4ecdc4;
+      margin-bottom: 10px;
+    }
+    .meta { color: #ccc; font-size: 0.9em; margin-bottom: 12px; }
+    .tags span {
+      background: #333;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-right: 8px;
+      font-size: 0.85em;
+      color: #ddd;
+    }
+
+    /* Comments */
+    .comment {
+      background: #2a2a2a;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 8px 0;
+      color: #f5f5f5;
+    }
+
+    /* Coral Accent for delete buttons */
+    .btn-danger {
+      background: linear-gradient(135deg, #ff6b6b, #ff3b3b);
+      color: white !important;
+    }
+    .btn-danger:hover {
+      box-shadow: 0 4px 12px rgba(255, 60, 60, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <button onclick="showSection('signin')">Sign In</button>
+    <button onclick="showSection('blog')">Blog</button>
+    <button onclick="showSection('publish')">Publish</button>
+    <button onclick="showSection('manage')">Manage</button>
+    <button onclick="showSection('display')">Post View</button>
+  </header>
+
+  <!-- SIGN IN -->
+  <section id="signin">
+    <h2>Sign In</h2>
+    <input type="text" id="loginUser" placeholder="Username" />
+    <input type="password" id="loginPass" placeholder="Password" />
+    <button class="action" onclick="fakeLogin()">Login</button>
+
+    <h3>Or Sign Up</h3>
+    <input type="text" id="signupUser" placeholder="New Username" />
+    <input type="email" id="signupEmail" placeholder="Email" />
+    <input type="password" id="signupPass" placeholder="Password" />
+    <button class="action" onclick="fakeSignup()">Sign Up</button>
+  </section>
+
+  <!-- BLOG HOMEPAGE -->
+  <section id="blog">
+    <h2>Welcome to My Blog</h2>
+    <p>Explore posts below</p>
+    <div id="blogPosts"></div>
+  </section>
+
+  <!-- PUBLISH POST -->
+  <section id="publish">
+    <h2>Create a New Blog Post</h2>
+    <input type="text" id="newTitle" placeholder="Post Title" />
+    <select id="newCategory">
+      <option value="">Select Category</option>
+      <option>Tech</option><option>Lifestyle</option>
+      <option>Travel</option><option>Food</option><option>Personal</option>
+    </select>
+    <input type="text" id="newTags" placeholder="e.g. html, css" />
+    <textarea id="newContent" rows="6" placeholder="Write your post..."></textarea>
+    <button class="action" onclick="publishPost()">Publish</button>
+  </section>
+
+  <!-- MANAGE -->
+  <section id="manage">
+    <h2>Manage Your Posts</h2>
+    <div id="manageList"></div>
+  </section>
+
+  <!-- DISPLAY POST -->
+  <section id="display">
+    <h2 id="viewTitle">Post Title</h2>
+    <div class="meta" id="viewCategory"></div>
+    <div class="tags" id="viewTags"></div>
+    <p id="viewContent"></p>
+    <div class="comments">
+      <h3>Comments</h3>
+      <div id="commentList"></div>
+      <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+      <button class="action" onclick="addComment()">Add Comment</button>
+    </div>
+  </section>
+
+<script>
+  // Section switching
+  function showSection(id) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    setTimeout(()=> {
+      document.querySelectorAll("section").forEach(sec => sec.style.display="none");
+      const el = document.getElementById(id);
+      el.style.display="block";
+      setTimeout(()=> el.classList.add("active"), 50);
+    }, 100);
+    if (id==="blog") renderBlog();
+    if (id==="manage") renderManage();
+    if (id==="display") renderDisplay();
+  }
+
+  // Fake login/signup
+  function fakeLogin() { alert("Login successful!"); showSection('blog'); }
+  function fakeSignup() { alert("Account created!"); showSection('blog'); }
+
+  // Posts storage
+  const posts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+  let selectedIndex = null;
+  function savePosts() { localStorage.setItem('blogPosts', JSON.stringify(posts)); }
+
+  // Publish post
+  function publishPost() {
+    const title = document.getElementById('newTitle').value;
+    const cat = document.getElementById('newCategory').value;
+    const tags = document.getElementById('newTags').value;
+    const content = document.getElementById('newContent').value;
+    if (!title || !cat || !content) return alert("Fill required fields!");
+    posts.push({ title, category: cat, tags, content });
+    savePosts();
+    alert("Post published!");
+    document.getElementById('newTitle').value="";
+    document.getElementById('newCategory').value="";
+    document.getElementById('newTags').value="";
+    document.getElementById('newContent').value="";
+    showSection('blog');
+  }
+
+  // Blog homepage
+  function renderBlog() {
+    const container = document.getElementById('blogPosts');
+    container.innerHTML = "";
+    posts.forEach((p,i)=>{
+      const div=document.createElement('div');
+      div.className="post";
+      div.innerHTML=`
+        <h3>${p.title}</h3>
+        <div class="meta">Category: ${p.category}</div>
+        <p>${p.content.substring(0,120)}...</p>
+        <button class="action" onclick="openPost(${i})">Read More</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  // Manage
+  function renderManage() {
+    const container=document.getElementById('manageList');
+    container.innerHTML="";
+    posts.forEach((p,i)=>{
+      const div=document.createElement('div');
+      div.className="post";
+      div.innerHTML=`
+        <h3>${p.title}</h3>
+        <div class="meta">${p.category}</div>
+        <p>${p.content}</p>
+        <button class="action" onclick="editPost(${i})">Edit</button>
+        <button class="action btn-danger" onclick="deletePost(${i})">Delete</button>`;
+      container.appendChild(div);
+    });
+  }
+  function deletePost(i){ posts.splice(i,1); savePosts(); renderManage(); renderBlog();}
+  function editPost(i){ const newText=prompt("Edit content:", posts[i].content);
+    if(newText!==null){ posts[i].content=newText; savePosts(); renderManage(); renderBlog(); } }
+
+  // Display
+  function openPost(i){ selectedIndex=i; showSection('display'); }
+  function renderDisplay() {
+    if(selectedIndex===null) return;
+    const p=posts[selectedIndex];
+    document.getElementById('viewTitle').textContent=p.title;
+    document.getElementById('viewCategory').textContent="Category: "+p.category;
+    document.getElementById('viewContent').textContent=p.content;
+    const tagBox=document.getElementById('viewTags'); tagBox.innerHTML="";
+    p.tags.split(',').forEach(t=>{
+      if(t.trim()){ const span=document.createElement('span'); span.textContent="#"+t.trim(); tagBox.appendChild(span); }
+    });
+    renderComments();
+  }
+
+  // Comments
+  function getComments(){ const key='comments_'+posts[selectedIndex].title; return JSON.parse(localStorage.getItem(key))||[]; }
+  function renderComments(){ const list=document.getElementById('commentList'); list.innerHTML=""; getComments().forEach(c=>{ const div=document.createElement('div'); div.className='comment'; div.textContent=c; list.appendChild(div); }); }
+  function addComment(){ const input=document.getElementById('commentInput'); if(!input.value.trim()) return; const key='comments_'+posts[selectedIndex].title; const arr=getComments(); arr.push(input.value.trim()); localStorage.setItem(key, JSON.stringify(arr)); input.value=""; renderComments(); }
+
+  // Start at signin
+  showSection('signin');
+</script>
+
+</body>
+</html>
